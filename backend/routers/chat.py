@@ -47,7 +47,7 @@ async def chat(request: ChatRequest, db: AsyncSession = Depends(get_db)):
         
         # Step 2: Get or create conversation
         session_id = request.session_id or str(uuid.uuid4())
-        conversation = await get_db.execute(
+        conversation = await db.execute(
             select(Conversation).where(Conversation.session_id == session_id)
         )
         conversation = conversation.scalar_one_or_none()
