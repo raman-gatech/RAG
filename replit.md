@@ -81,20 +81,23 @@ Required secrets (configure in Replit Secrets):
 - pgvector extension enabled for vector similarity search
 - Database tables auto-created on startup
 - CORS configured for frontend-backend communication
+- Vite configured with allowedHosts for Replit environment
 
 ## User Preferences
 None recorded yet.
 
 ## Recent Changes
-- 2025-01-13: Initial project setup with full RAG system
+- 2025-11-13: Initial project setup with full RAG system
 - Backend RAG pipeline implemented with 6 modules
 - Frontend 3 pages built (Chat, Admin, Analytics)
 - Database schema with temporal versioning
 - Multimodal PDF processing pipeline
 - Analytics tracking system
+- API keys configured (OpenAI and Google AI)
+- Vite host configuration fixed for Replit deployment
 
 ## Next Steps
-- User needs to add OpenAI and Google API keys to Secrets
-- Test end-to-end: upload policy → run queries → view analytics
-- Create sample policy data for demonstration
-- Optimize performance and add caching
+- Upload policy documents via Admin panel
+- Test multi-turn conversations and temporal filtering
+- Monitor analytics to understand usage patterns
+- Consider deploying to production using Replit's deployment features
