@@ -1,0 +1,339 @@
+Build a full-stack, production-grade, AI-driven Compliance & Policy Retrieval System named PolicyGuard 2.0 with the exact architecture and requirements listed below. Implement ALL components exactly as described. Do not skip any feature.
+
+PROJECT OVERVIEW
+
+Create a real-world enterprise-style RAG system with:
+
+• React + TypeScript frontend
+• Python FastAPI backend
+• PostgreSQL + pgvector database
+• Redis caching
+• Celery or Temporal background workers
+• Full ingestion pipeline (PDF → text → chunks → embeddings → DB)
+• RAG pipeline (classification → vector search → temporal filtering → re-ranking → LLM)
+• Deterministic rule-based decision engine
+• Full observability (logging + metrics)
+• Dockerized multi-service infrastructure
+• Automated tests
+• CI/CD with GitHub Actions
+
+This must look like something a Google, Meta, or Stripe intern built.
+
+TECH STACK
+Frontend
+
+• React 18
+• TypeScript
+• Vite
+• TailwindCSS
+• shadcn/ui
+• Zustand for state management
+• React Query for API caching
+• Axios for requests
+• WebSockets or SSE for streaming responses
+
+Backend API
+
+• Python 3.11
+• FastAPI
+• Pydantic v2
+• SQLAlchemy ORM
+• Redis client
+• Celery OR Temporal.io for background tasks
+• httpx for async LLM calls
+• OpenTelemetry for tracing
+
+Database
+
+• PostgreSQL 15
+• pgvector extension
+• Alembic for migrations
+
+Vector / Embeddings
+
+• Instructor Embeddings (or OpenAI embeddings)
+• sentence-transformers cross-encoder for re-ranking
+
+LLM
+
+• OpenAI GPT-4o mini or Claude
+• All responses must be grounded using the retrieved chunks
+
+DevOps
+
+• Docker + docker-compose
+• Nginx reverse proxy
+• GitHub Actions CI/CD
+• Makefile for developer tasks
+
+Observability
+
+• Prometheus (metrics)
+• Grafana dashboard
+• ELK or simple log aggregation
+• OpenTelemetry for distributed tracing
+
+SYSTEM DIRECTORY STRUCTURE
+/frontend
+    /src
+    /components
+    /pages
+    /hooks
+    /utils
+
+/backend
+    main.py
+    routers/
+    services/
+    models/
+    schemas/
+    core/
+    workers/
+    ingestion/
+    retrieval/
+    decision_engine/
+    tests/
+
+/infra
+    docker-compose.yml
+    nginx.conf
+    Dockerfiles (frontend, backend, worker)
+    migrations/
+
+/docs
+    API.md
+    SystemDesign.md
+    DB_Schema.md
+
+FRONTEND REQUIREMENTS
+Build:
+
+• Chat interface with streaming
+• Sidebar showing all policy documents and versions
+• Timeline slider to select the “policy enforcement date” (temporal filtering)
+• File upload page for new policies
+• Admin dashboard for monitoring:
+– active versions
+– indexing status
+– background jobs
+• Detailed citation view showing retrieved chunks
+• Light/dark mode
+
+Pages:
+
+/chat
+
+/admin/upload
+
+/admin/policies
+
+/admin/jobs
+
+/docs/:id
+
+BACKEND API REQUIREMENTS
+Core endpoints:
+POST /api/chat
+POST /api/upload_policy
+GET  /api/policies
+GET  /api/policies/{id}
+GET  /api/policy_versions/{policy_id}
+GET  /api/chunks/{policy_id}
+GET  /api/health
+
+Chat endpoint performs:
+
+Query classification (informational, compliance, policy override, timeline-specific, contradiction-check)
+
+Semantic vector search using pgvector
+
+Temporal SQL filtering:
+
+SELECT * FROM policy_chunks
+WHERE valid_from <= :date AND valid_to >= :date
+
+
+Re-ranking using sentence-transformers cross-encoder
+
+Prompt building with citations
+
+LLM completion
+
+Deterministic rule validation (jsonschema + Python rules)
+
+Return final structured response:
+
+{
+  "answer": "...",
+  "citations": [...],
+  "policy_version_used": "...",
+  "retrieval_debug": {...}
+}
+
+DATABASE SCHEMA (IMPLEMENT EXACTLY)
+Table: policies
+id SERIAL PRIMARY KEY
+name TEXT NOT NULL
+description TEXT
+created_at TIMESTAMP
+
+Table: policy_versions
+id SERIAL PRIMARY KEY
+policy_id INT REFERENCES policies(id)
+version TEXT
+valid_from DATE
+valid_to DATE
+raw_text TEXT
+created_at TIMESTAMP
+
+Table: chunks
+id SERIAL PRIMARY KEY
+policy_version_id INT REFERENCES policy_versions(id)
+chunk_index INT
+content TEXT
+embedding VECTOR(1536)
+created_at TIMESTAMP
+
+Table: jobs
+id SERIAL PRIMARY KEY
+type TEXT
+status TEXT
+created_at TIMESTAMP
+updated_at TIMESTAMP
+details JSONB
+
+INGESTION PIPELINE REQUIREMENTS
+Steps (must be implemented as Celery/Temporal tasks):
+
+Accept PDF upload
+
+Extract text (PyPDF2)
+
+Split into chunks using tiktoken
+
+Generate embeddings
+
+Store embeddings and chunks into Postgres
+
+Create a new policy_version with valid_from and valid_to inputs
+
+Register a background job in DB
+
+Expose job status via /api/jobs.
+
+RAG PIPELINE REQUIREMENTS
+Modules to implement:
+1. query_classifier.py
+
+• Tiny LLM or rules to classify queries
+• Labels: informational, compliance-check, update-check, contradiction-check, timeline-specific
+
+2. vector_retriever.py
+
+• SQL query with pgvector similarity
+• k = 10
+• Filter by date
+
+3. reranker.py
+
+• Use sentence-transformers cross-encoder for semantic re-ranking
+
+4. prompt_builder.py
+
+• Build a JSON-formatted prompt
+• Include citations
+
+5. llm_client.py
+
+• Async call to GPT-4o mini or Claude
+• Handle retries
+
+6. decision_engine.py
+
+• Validate LLM output using jsonschema
+• Deterministic rules verifying compliance
+• Reject hallucinations if no supporting chunk
+
+DECISION ENGINE REQUIREMENTS
+
+Build deterministic rules such as:
+• “policy says X must not occur when Y is true”
+• check contradictions between chunks and LLM answer
+• enforce: “Every claim must have at least one citation”
+
+If LLM output fails the rules, rewrite or refuse answer.
+
+OBSERVABILITY REQUIREMENTS
+
+Implement:
+• Prometheus metrics endpoint /metrics
+• Trace all RAG stages using OpenTelemetry
+• Log every retrieval step with chunk_ids, similarity scores
+
+TESTING REQUIREMENTS
+
+Use pytest.
+
+Write tests for:
+• policy ingestion
+• chunking correctness
+• embedding generation stub
+• semantic search recall
+• reranker ordering
+• prompt builder formatting
+• decision engine rule validation
+• chat endpoint end-to-end
+
+Include test data and mocks.
+
+DEPLOYMENT REQUIREMENTS
+Using Docker-compose:
+
+Containers:
+
+frontend
+
+backend
+
+worker (Celery or Temporal)
+
+Redis
+
+Postgres
+
+Nginx
+
+Prometheus
+
+Grafana
+
+CI/CD:
+
+GitHub Actions:
+• run tests
+• build Docker images
+• deploy to Replit or another environment
+
+DELIVERABLES
+
+Replit must produce:
+
+Entire codebase following the directory structure
+
+Fully functional ingestion + retrieval + chat workflow
+
+Working frontend with chat + admin pages
+
+Dockerized deployment
+
+README describing how to run everything
+
+API spec
+
+DB schema
+
+System design diagram (ASCII or Mermaid)
+
+END OF PROMPT
+
+Make sure everything is implemented exactly as specified, with no simplification.

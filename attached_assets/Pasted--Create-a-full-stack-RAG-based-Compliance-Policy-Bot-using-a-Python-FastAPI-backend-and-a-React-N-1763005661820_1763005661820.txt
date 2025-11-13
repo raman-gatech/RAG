@@ -1,0 +1,70 @@
+"Create a full-stack, RAG-based Compliance & Policy Bot using a Python FastAPI backend and a React/Next.js frontend in a single Repl.
+
+Project Name: Compliance-RAG-Bot-Temporal
+
+1. Tech Stack & Environment Setup:
+Frontend: React/Next.js (TypeScript) for a clean, single-page conversational interface.
+
+Backend: Python FastAPI for the API service.
+
+Database: Provision a PostgreSQL database (Replit Database) and enable the pgvector extension for vector storage.
+
+AI/RAG: Use a modern library like LangChain or LlamaIndex with the OpenAI/Gemini API for embeddings and LLM calls. Securely store the API_KEY in Secrets.
+
+2. Backend API Endpoints (FastAPI):
+/api/ingest: A POST endpoint that accepts a list of document chunks, their text, vector embeddings, and required metadata. This endpoint should be protected and only used for setup.
+
+/api/query: A POST endpoint that accepts a user's query string and returns the bot's response.
+
+3. Unique RAG Logic (Must-Haves):
+Data Model: The PostgreSQL table must include three specific metadata columns alongside the chunk_text and vector_embedding:
+
+document_id (String): Unique identifier for the source policy.
+
+effective_date (Date): The start date of the policy chunk.
+
+superseded_by_id (String/Nullable): The document_id of the policy that explicitly replaces this one (default: NULL).
+
+Retrieval Filter: The /api/query logic must implement Pre-Retrieval Filtering to exclude document chunks where superseded_by_id is NOT NULL, thus retrieving only current, relevant policies.
+
+System Prompt Guardrail: The LLM prompt must include this instruction: "You are a Compliance Officer. Only use the provided context. If the context contains conflicting policies, you must defer to the chunk with the most recent 'effective_date' and cite the document ID and date for verification. If the answer cannot be verified with the current context, state that the information is unavailable."
+
+4. Frontend UI (React):
+A simple chat interface with an input box and a send button.
+
+The bot's response must display the generated answer and, immediately beneath it, the Source Citation (Document ID and Effective Date) pulled from the retrieval metadata.
+
+Goal: Create the full project scaffolding, connect the FastAPI backend to the React frontend (handling CORS), set up the PostgreSQL database with the necessary schema, and provide a basic working example for the ingest and query functions using placeholder data and the required temporal filtering logic."
+
+🛠️ Key Technical Details for Replit Success
+Since Replit is a complete development environment, here are the steps you'll need to follow after the Agent creates the scaffolding:
+
+1. Database Configuration (PostgreSQL + pgvector)
+Replit Database: Use the Replit Database tool in the workspace. It provides a managed PostgreSQL instance powered by Neon.
+
+Enabling pgvector: You may need to manually execute the SQL command to enable the extension in the SQL runner tool:
+
+SQL
+
+CREATE EXTENSION vector;
+Table Schema: Your final table schema for the chunks will look similar to this (using a Python ORM like SQLAlchemy/SQLModel in FastAPI):
+
+SQL
+
+CREATE TABLE policy_chunks (
+    id BIGSERIAL PRIMARY KEY,
+    chunk_text TEXT NOT NULL,
+    embedding VECTOR(1536) NOT NULL, -- Assuming OpenAI's 1536 dimensions
+    document_id VARCHAR(255) NOT NULL,
+    effective_date DATE NOT NULL,
+    superseded_by_id VARCHAR(255)
+);
+2. Environment Variables (Secrets)
+OpenAI/Gemini API Key: The Agent will likely prompt you for this, but if not, use the Secrets tool in the Replit workspace to store:
+
+OPENAI_API_KEY (or GEMINI_API_KEY)
+
+Database Credentials: Replit will automatically add variables like DATABASE_URL, PGHOST, etc., to your Secrets upon provisioning the PostgreSQL instance.
+
+3. Full-Stack Setup (FastAPI & React)
+The Agent is capable of running multiple processes (one for the React development server and one for the FastAPI server). It will configure the .replit file to handle this, likely using a tool like npm-run-all or simple parallel shell commands, and manage CORS middleware in your main.py to allow the frontend to communicate with the backend.
