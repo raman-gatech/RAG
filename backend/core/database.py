@@ -12,11 +12,16 @@ if database_url.startswith("postgres://"):
 elif database_url.startswith("postgresql://"):
     database_url = database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
 
+# Remove sslmode parameter as asyncpg doesn't support it in the same format
+if "?sslmode=" in database_url:
+    database_url = database_url.split("?sslmode=")[0]
+
 engine = create_async_engine(
     database_url,
     echo=settings.debug,
     poolclass=NullPool,
     future=True,
+    connect_args={"ssl": "require"} if "sslmode=require" in settings.database_url else {}
 )
 
 AsyncSessionLocal = async_sessionmaker(

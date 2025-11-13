@@ -30,7 +30,7 @@ class PolicyVersion(Base):
     file_path = Column(String(500))
     has_images = Column(Integer, default=0)
     has_tables = Column(Integer, default=0)
-    metadata = Column(JSON)
+    meta_data = Column(JSON)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     policy = relationship("Policy", back_populates="versions")
@@ -51,7 +51,7 @@ class Chunk(Base):
     embedding = Column(Vector(1536))
     chunk_type = Column(String(50), default="text")
     page_number = Column(Integer)
-    metadata = Column(JSON)
+    meta_data = Column(JSON)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     policy_version = relationship("PolicyVersion", back_populates="chunks")
@@ -104,7 +104,7 @@ class AnalyticsEvent(Base):
     response_time = Column(Float)
     success = Column(Integer, default=1)
     error_message = Column(Text)
-    metadata = Column(JSON)
+    meta_data = Column(JSON)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     
     __table_args__ = (
